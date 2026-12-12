@@ -9,6 +9,7 @@ tags:
 created: 2026-12-03
 ---
 
+
 > **Cel:** Ustrukturyzowana ścieżka uzupełnienia wiedzy teoretycznej i architektonicznej (Mikroserwisy, EDA, DDD, Azure, .NET Internals) pod rekrutacje na stanowisko Senior .NET Developera.
 
 ---
