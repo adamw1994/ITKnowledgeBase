@@ -13,6 +13,7 @@ url: http://www.youtube.com/watch?v=FAAURIjdG5o
 created: 2026-12-03
 ---
 
+
 > **TL;DR:** **Saga Pattern** to wzorzec zarządzania spójnością danych w procesach biznesowych rozpiętych na wiele mikroserwisów (każdy z własną bazą danych). Zamiast jednej globalnej, blokującej transakcji ACID wykonujemy sekwencję lokalnych transakcji, a w przypadku błędu na którymś etapie uruchamiamy **transakcje kompensujące** (logicznie cofające skutki wcześniejszych kroków).
 
 ---
@@ -84,7 +85,7 @@ W literaturze architektonicznej (np. *Enterprise Integration Patterns*) rozróż
 
 ## 5. Kontekst .NET: Maszyna stanów Sagi w MassTransit
 
-W ekosystemie .NET standardem do budowania orkiestrowanych Sag jest **MassTransit Automatonymous State Machine**, gdzie stan Sagi jest utrwalany w bazie (np. Azure SQL / PostgreSQL) przez EF Core:
+W ekosystemie .NET standardem do budowania orkiestrowanych Sag jest **MassTransit Automatonymous State Machine**, gdzie stan Sagi jest utrwalany w bazie (np. PostgreSQL / Azure SQL) przez EF Core:
 
 ```csharp
 // 1. Encja przechowująca stan Sagi w bazie danych (Process Manager State)
@@ -107,6 +108,7 @@ public class OrderStateMachine : MassTransitStateMachine<OrderSagaState>
     public Event<OrderCreatedEvent> OrderCreated { get; private set; } = null!;
     public Event<PaymentCompletedEvent> PaymentCompleted { get; private set; } = null!;
     public Event<OrderRejectedEvent> OrderRejected { get; private set; } = null!;
+    public Event<PaymentRefundedEvent> PaymentRefunded { get; private set; } = null!;
 
     public OrderStateMachine()
     {
@@ -116,10 +118,15 @@ public class OrderStateMachine : MassTransitStateMachine<OrderSagaState>
         Event(() => OrderCreated, x => x.CorrelateById(ctx => ctx.Message.OrderId));
         Event(() => PaymentCompleted, x => x.CorrelateById(ctx => ctx.Message.OrderId));
         Event(() => OrderRejected, x => x.CorrelateById(ctx => ctx.Message.OrderId));
+        Event(() => PaymentRefunded, x => x.CorrelateById(ctx => ctx.Message.OrderId));
 
         Initially(
             When(OrderCreated)
-                .Then(ctx => { ctx.Saga.OrderId = ctx.Message.OrderId; ctx.Saga.Amount = ctx.Message.Amount; })
+                .Then(ctx =>
+                {
+                    ctx.Saga.OrderId = ctx.Message.OrderId;
+                    ctx.Saga.Amount = ctx.Message.Amount;
+                })
                 .Send(new Uri("queue:payment-service"), ctx => new ExecutePaymentCommand(ctx.Saga.OrderId, ctx.Saga.Amount))
                 .TransitionTo(AwaitingPayment));
 
@@ -128,13 +135,30 @@ public class OrderStateMachine : MassTransitStateMachine<OrderSagaState>
                 .Send(new Uri("queue:restaurant-service"), ctx => new AcceptOrderCommand(ctx.Saga.OrderId))
                 .TransitionTo(AwaitingRestaurant));
 
-        // Ścieżka kompensacji, gdy restauracja odrzuci opłacone zamówienie
+        // Ścieżka kompensacji: restauracja odrzuca opłacone zamówienie -> zwrot płatności
         During(AwaitingRestaurant,
             When(OrderRejected)
                 .Send(new Uri("queue:payment-service"), ctx => new RefundPaymentCommand(ctx.Saga.OrderId, ctx.Saga.Amount))
                 .TransitionTo(Canceling));
+
+        During(Canceling,
+            When(PaymentRefunded)
+                .Finalize());
+
+        SetCompletedWhenFinalized(); // Opcjonalne usuwanie zakończonych instancji Sagi z bazy
     }
 }
+```
+
+### Konfiguracja repozytorium i współbieżności
+```csharp
+x.AddSagaStateMachine<OrderStateMachine, OrderSagaState>()
+    .EntityFrameworkRepository(r =>
+    {
+        r.ExistingDbContext<AppDbContext>();
+        r.UsePostgres(); // lub UseSqlServer()
+        r.ConcurrencyMode = ConcurrencyMode.Optimistic; // Ochrona przed nadpisaniem stanu przez równoległe zdarzenia
+    });
 ```
 
 ---
@@ -154,10 +178,7 @@ Projektując Sagę, każdy krok musisz zakwalifikować do jednej z trzech katego
 Saga gwarantuje **ACD** (Atomowość na poziomie całego procesu biznesowego, Spójność ostateczną, Trwałość), ale **nie gwarantuje Izolacji (Isolation)**. Ponieważ każda lokalna transakcja od razu zatwierdza zmiany w swojej bazie, inne równoległe procesy widzą stany pośrednie:
 * **Lost Updates (Utracone aktualizacje):** Jedna Saga nadpisuje zmiany drugiej, zanim pierwsza się zakończy.
 * **Dirty Reads (Brudne odczyty):** Klient lub inny serwis widzi zamówienie jako `Paid`, mimo że za sekundę zostanie ono anulowane przez brak towaru w restauracji.
-* **Środki zaradcze (*Countermeasures*):**
-  * **Semantic Lock (Blokada semantyczna):** Ustawianie jawnych statusów pośrednich (`Pending`, `Canceling`, `ApprovalPending`), które sygnalizują innym procesom, że rekord jest w trakcie przetwarzania i nie należy go jeszcze traktować jako finalnego.
-  * **Commutative Updates (Aktualizacje przemienne):** Projektowanie operacji tak, aby kolejność ich wykonania nie zmieniała wyniku końcowego (np. operacja względna `saldo = saldo - 100` zamiast nadpisania bezwzględnego `saldo = 400`).
-  * **Reread Value:** Ponowne sprawdzenie przed zapisem, czy dane nie zmieniły się od momentu ich odczytania (optymistyczne blokowanie współbieżności – `RowVersion` w EF Core / SQL Server).
+* **Środki zaradcze (*Countermeasures*):** **Semantic Lock**, **Commutative Updates**, **Reread Value** – szerzej opisane w notatce [[Saga - Izolacja, Semantic Lock i Pivot Transaction]].
 
 ### C. Gwarancja spójności wysyłki wiadomości
 Każdy krok Sagi wykonuje dwie operacje: zmienia stan w lokalnej bazie danych i publikuje komendę/event na brokerze. Aby uniknąć sytuacji, w której baza zapisała stan Sagi, a aplikacja padła przed wysłaniem wiadomości na broker, niezbędny jest wzorzec [[Transactional Outbox]] oraz pełna [[Idempotency]] po stronie konsumentów.
@@ -183,8 +204,9 @@ Każdy krok Sagi wykonuje dwie operacje: zmienia stan w lokalnej bazie danych i 
   > *„Ponieważ Saga nie gwarantuje izolacji z modelu ACID i naraża system na brudne odczyty stanów pośrednich, stosujemy blokady semantyczne – oznaczamy rekordy statusami przejściowymi typu Pending czy Canceling, a współbieżne modyfikacje zabezpieczamy optymistycznym blokowaniem za pomocą RowVersion.”*
 
 ---
-
+9. https://www.youtube.com/watch?v=_UdAj1qbzs4 jak mi sie nudzi to obejrzyj
 ## Powiązane notatki
+* [[Saga - Izolacja, Semantic Lock i Pivot Transaction]]
 * [[Command vs Event w Event-Driven Architecture (EDA)]]
 * [[DDD vs EDA - Jak modelowanie domeny łączy się z komunikacją]]
 * [[Messaging - Point-to-Point vs Pub-Sub (SNS, SQS)]]
