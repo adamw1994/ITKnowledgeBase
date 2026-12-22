@@ -26,17 +26,17 @@ created: 2026-12-03
 - [x] **JavaSenior – `Outbox Pattern (Wzorzec Outbox)`** (10 min) – rozwiązanie problemu *Dual Write* → zapisane w [[Transactional Outbox]]
 - [x] **JavaSenior – `Eventual Consistency: Jak rozwiązać problem odczytu nieaktualnych danych?`** (13 min) – projektowanie UI i API przy opóźnionej spójności → do notatki [[Eventual Consistency]]
 - [x] **JavaSenior – `Domain-Driven Design (DDD) Strategiczne w 15 min!`** (16 min) – *Bounded Contexts* i *Context Mapping* → do notatki [[Domain-Driven Design (DDD) Strategiczne]]
-- [ ] **JavaSenior – `Kohezja i Coupling`** (26 min) – fundament dzielenia systemu na moduły (pomost do książki Sama Newmana)
-- [ ] **JavaSenior – `Mylone Pojęcia IT: Orchestration vs Choreography (Saga Pattern)`** (7 min) – szybka powtórka utrwalająca do [[Saga pattern]]
+- [x] **JavaSenior – `Kohezja i Coupling`** (26 min) – fundament dzielenia systemu na moduły (pomost do książki Sama Newmana)
+- [x] **JavaSenior – `Mylone Pojęcia IT: Orchestration vs Choreography (Saga Pattern)`** (7 min) – szybka powtórka utrwalająca do [[Saga pattern]]
 
 ---
 
 ## Etap 2: Przełożenie wzorców na .NET i C# (CodeOpinion & Milan Jovanović)
 *Cel: Zobaczyć te same wzorce w ekosystemie .NET (MassTransit, Wolverine, EF Core) i nauczyć się unikać „rozproszonego monolitu”.*
 
-- [ ] **CodeOpinion – `Event Sourcing vs Event Driven Architecture`** – kluczowe rozróżnienie (jedno z najczęstszych pytań na rekrutacjach) → do notatki [[Event Sourcing]]
-- [ ] **CodeOpinion – `Microservices gets it WRONG defining Service Boundaries`** – jak poprawnie wyznaczać granice serwisów, żeby nie skończyć z rozproszonym monolitem
-- [ ] **Milan Jovanović – `Implementing the Transactional Outbox Pattern from Scratch`** – praktyczna implementacja Outboxa w .NET + EF Core + `BackgroundService`
+- [x] **CodeOpinion – `Event Sourcing vs Event Driven Architecture`** – kluczowe rozróżnienie (jedno z najczęstszych pytań na rekrutacjach) → do notatki [[Event Sourcing]]
+- [x] **CodeOpinion – `Microservices gets it WRONG defining Service Boundaries`** – jak poprawnie wyznaczać granice serwisów, żeby nie skończyć z rozproszonym monolitem
+- [x] **Milan Jovanović – `Implementing the Transactional Outbox Pattern from Scratch`** – praktyczna implementacja Outboxa w .NET + EF Core + `BackgroundService`
 - [ ] **Milan Jovanović – `The Inbox Pattern in .NET (The Outbox's Missing Half)`** – jak zapewnić idempotentność po stronie konsumenta w C# → do notatki [[Idempotency]]
 - [ ] **Milan Jovanović – `How to Implement the Saga Pattern in .NET`** – maszyna stanów Sagi w praktyce w C#
 - [ ] **Milan Jovanović – `I Built the Same App as a Monolith and a Modular Monolith`** oraz **`The Strangler Fig Pattern Explained With .NET 10`** – strategie migracji i rozbijania monolitu krok po kroku

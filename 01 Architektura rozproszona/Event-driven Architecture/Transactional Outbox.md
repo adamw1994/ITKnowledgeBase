@@ -168,6 +168,69 @@ Outbox zabezpiecza **producenta** przed zgubieniem wiadomości. **Inbox Pattern*
   > *„W ekosystemie .NET nie trzeba pisać Outboxa od zera – korzystamy z gotowej implementacji w MassTransit zintegrowanej z EF Core, co od razu daje nam obsługę ponowień, kolejkowanie i sprzątanie przetworzonych wpisów.”*
 
 ---
+---
+
+## Implementacja od zera w .NET (Dapper + PostgreSQL + MassTransit)
+*Źródło: [Milan Jovanović – Implementing the Transactional Outbox Pattern from Scratch](http://www.youtube.com/watch?v=RjO2AH8JmV8)*
+
+### 1. Model `OutboxMessage` (tabela z kolumną `jsonb` w PostgreSQL)
+```csharp
+internal sealed class OutboxMessage
+{
+    public Guid Id { get; init; }
+    public required string Type { get; init; }
+    public required string Content { get; init; } // jsonb w PostgreSQL
+    public DateTime OccurredOnUtc { get; init; }
+    public DateTime? ProcessedOnUtc { get; init; }
+    public string? Error { get; init; }
+}
+```
+
+### 2. Zapis w jednej transakcji (zamiast `Publish`)
+```csharp
+internal static class OutboxExtensions
+{
+    public static async Task InsertOutboxMessage<T>(
+        this IDbConnection connection,
+        T message,
+        IDbTransaction? transaction = null) where T : notnull
+    {
+        var outboxMessage = new OutboxMessage
+        {
+            Id = Guid.NewGuid(),
+            Type = message.GetType().FullName!,
+            Content = JsonSerializer.Serialize(message),
+            OccurredOnUtc = DateTime.UtcNow
+        };
+
+        const string sql = """
+            INSERT INTO outbox_messages (id, type, content, occurred_on_utc)
+            VALUES (@Id, @Type, @Content::jsonb, @OccurredOnUtc);
+            """;
+
+        await connection.ExecuteAsync(sql, outboxMessage, transaction: transaction);
+    }
+}
+```
+W endpoincie otwieramy jedną transakcję (`BeginTransactionAsync`), wstawiamy `Order`, wołamy `connection.InsertOutboxMessage(orderCreatedEvent, transaction)` i dopiero na końcu `CommitAsync()`.
+
+### 3. Przetwarzanie w tle (`OutboxProcessor`)
+1. `OutboxBackgroundService` (lub Quartz/Hangfire) uruchamia `OutboxProcessor.Execute()` co określony interwał.
+2. Pobranie batcha najstarszych nieprzetworzonych rekordów:
+   ```sql
+   SELECT *
+   FROM outbox_messages
+   WHERE processed_on_utc IS NULL
+   ORDER BY occurred_on_utc
+   LIMIT @BatchSize
+   ```
+3. Dla każdej wiadomości: odszukanie typu w assembly kontraktów (`GetType(outboxMessage.Type)`), deserializacja JSON i wywołanie `await publishEndpoint.Publish(deserializedMessage, messageType, cancellationToken)`.
+4. Aktualizacja `processed_on_utc = UtcNow` (lub zapis błędu w kolumnie `error`).
+
+### 4. Uwagi produkcyjne
+* **Semantyka *At-Least-Once*:** Outbox nie daje gwarancji *exactly-once* – konsument musi być **idempotentny** (np. poprzez tabelę przetworzonych `MessageId` / Inbox Pattern).
+* **Archiwizacja / retencja:** Osobny job okresowo usuwa lub archiwizuje stare rekordy z `processed_on_utc IS NOT NULL`, aby tabela nie puchła bez końca.
+* **Dead Letter / Retry:** Wiadomości wielokrotnie kończące się błędem powinny trafiać do osobnej obsługi/DLQ.
 
 ## Powiązane notatki
 * [[Command vs Event w Event-Driven Architecture (EDA)]]
