@@ -47,13 +47,13 @@ created: 2026-12-03
 *Cel: Wiedzieć, jakie usługi Azure dobrać do architektury mikroserwisowej w .NET i jak je zabezpieczyć.*
 
 - [ ] **Azure Messaging: Service Bus vs Event Grid vs Event Hubs** → do notatki [[Azure Service Bus]]
-  - [ ] Milan Jovanović – [Build Async Messaging in .NET with Azure Service Bus (Step-by-Step)](http://www.youtube.com/watch?v=mDnd1RlmXMA) (21 min) – praktyczne kolejki, topiki, subskrypcje, dead-letter queue i `Azure.Messaging.ServiceBus` w .NET
+  - [x] Milan Jovanović – [Build Async Messaging in .NET with Azure Service Bus (Step-by-Step)](http://www.youtube.com/watch?v=mDnd1RlmXMA) (21 min) – praktyczne kolejki, topiki, subskrypcje, dead-letter queue i `Azure.Messaging.ServiceBus` w .NET
   - [ ] Nick Chapsas – [What is Azure Service Bus? (and why you might need it)](http://www.youtube.com/watch?v=HrK1UlPBkEY) (13 min) – developerskie spojrzenie na to, jak Service Bus spina mikroserwisy
-  - [ ] Adam Marczak – [Azure Event Grid Tutorial](http://www.youtube.com/watch?v=TujzkSxJzIA) (21 min) – reaktywne zdarzenia (built-in i custom events)
-  - [ ] Adam Marczak – [Azure Event Hub Tutorial | Big data message streaming service](http://www.youtube.com/watch?v=Dc3P27BsK3E) (32 min) – streaming danych, partycje, consumer groups i .NET SDK (odpowiednik Kafki w Azure)
+  - [x] Adam Marczak – [Azure Event Grid Tutorial](http://www.youtube.com/watch?v=TujzkSxJzIA) (21 min) – reaktywne zdarzenia (built-in i custom events)
+  - [x] Adam Marczak – [Azure Event Hub Tutorial | Big data message streaming service](http://www.youtube.com/watch?v=Dc3P27BsK3E) (32 min) – streaming danych, partycje, consumer groups i .NET SDK (odpowiednik Kafki w Azure)
 - [ ] **Azure Container Apps (ACA) i hosting kontenerów .NET** → do notatki [[Azure Container Apps (ACA)]]
   - [ ] Microsoft DevRadio – [The ONLY Azure Container Apps video you need in 2024](http://www.youtube.com/watch?v=0HwQfsa03K8) (5 min) – szybki konkret, czym jest ACA i jak działa (KEDA, Dapr)
-  - [ ] John Savill – [Azure Master Class v2 - Module 8 - App Services](http://www.youtube.com/watch?v=bMlkYLX4ZfQ) *(wybrane rozdziały, np. od `1:23:40`)* – różnice między App Service, Functions, ACI, AKS i Container Apps
+  - [x] John Savill – [Azure Master Class v2 - Module 8 - App Services](http://www.youtube.com/watch?v=bMlkYLX4ZfQ) *(wybrane rozdziały, np. od `1:23:40`)* – różnice między App Service, Functions, ACI, AKS i Container Apps
 - [ ] **Bezpieczeństwo: Managed Identity & Azure Key Vault** → do notatki [[Managed Identity & Azure Key Vault]]
   - [ ] John Savill – [Microsoft Azure Managed Identity Deep Dive](http://www.youtube.com/watch?v=rC1TV0_sIrM) (48 min) – eliminacja haseł z `appsettings.json`, *System-assigned* vs *User-assigned*, działanie pod spodem
   - [ ] John Savill – [Azure Key Vault Deep Dive (AZ-500)](http://www.youtube.com/watch?v=kP7KpfToMkg) *(wybrane sekcje)* – Secrets/keys/certificates, Soft delete & purge protection, RBAC vs Access Policy, Key rotation
@@ -69,19 +69,6 @@ created: 2026-12-03
 - [ ] **Nick Chapsas / Milan Jovanović – `EF Core Performance`** – *Change Tracker* (`AsNoTracking`), problem `N+1`, *Split Queries* vs *Single Query*, *Compiled Queries* → do notatki [[EF Core - Optymalizacja i Wnętrze]]
 
 
-## Etap 3: Chmura Microsoft Azure pod Mikroserwisy (od podstaw do Seniora)
-*Cel: Wiedzieć, jakie usługi Azure dobrać do architektury mikroserwisowej w .NET i jak je zabezpieczyć.*
-
-- [ ] **Azure Messaging: Service Bus vs Event Grid vs Event Hubs** → do notatki [[Azure Service Bus]]
-  - [ ] Sri Gunnala – [Compare Azure Messaging Services | How to Chose | Azure Service Bus vs Event Hub vs Event Grid](http://www.youtube.com/watch?v=PpXP5-NhbSA) (12 min) – różnica między *Commands* (Service Bus), *Discrete Facts* (Event Grid) i *Time Series Facts / Streaming* (Event Hubs)
-  - [ ] Azure Counsel – [Azure Messaging Patterns: Choosing Between Event Grid, Hubs, and Service Bus](http://www.youtube.com/watch?v=MQrDqIj2GXY) (5 min) – szybka powtórka z drzewem decyzyjnym przed rozmową
-  - [ ] Nick Chapsas – [What is Azure Service Bus? (and why you might need it)](http://www.youtube.com/watch?v=HrK1UlPBkEY) (13 min) – developerskie spojrzenie na kolejki i topiki w .NET
-- [ ] **Azure Container Apps (ACA) i hosting kontenerów .NET** → do notatki [[Azure Container Apps (ACA)]]
-  - [ ] Microsoft DevRadio – [The ONLY Azure Container Apps video you need in 2024](http://www.youtube.com/watch?v=0HwQfsa03K8) (5 min) – czym jest ACA i jak działa (KEDA, Dapr)
-  - [ ] John Savill – [Azure Master Class v2 - Module 8 - App Services](http://www.youtube.com/watch?v=bMlkYLX4ZfQ) *(wybrane rozdziały, np. od `1:23:40`)* – różnice między App Service, Functions, ACI, AKS i Container Apps
-- [ ] **Bezpieczeństwo: Managed Identity & Azure Key Vault** → do notatki [[Managed Identity & Azure Key Vault]]
-  - [ ] John Savill – [Microsoft Azure Managed Identity Deep Dive](http://www.youtube.com/watch?v=rC1TV0_sIrM) (48 min) – eliminacja haseł z `appsettings.json`, *System-assigned* vs *User-assigned*, działanie pod spodem
-  - [ ] John Savill – [Azure Key Vault Deep Dive (AZ-500)](http://www.youtube.com/watch?v=kP7KpfToMkg) *(wybrane sekcje)* – Secrets/keys/certificates, Soft delete & purge protection, RBAC vs Access Policy, Key rotation
 
 ## Etap 4: .NET Senior Internals & Wydajność
 *Cel: Głębsze wnętrze CLR/C#, alokacje pamięci i nowoczesne testowanie.*
@@ -104,4 +91,14 @@ created: 2026-12-03
 ---
 
 ## Lektura uzupełniająca (równolegle wieczorami)
-- [ ] **Sam Newman – *Building Microservices*** (poziom strategiczny: dekompozycja, wdrożenia Blue-Green/Canary, bezpieczeństwo, prawo Conwaya)
+- [ ] **Sam Newman – *Building Microservices*** (poziom strategiczny: dekompozycja, wdrożenia Blue-Green/Canary, bezpieczeństwo, prawo Conwaya
+
+- [ ] **Identity, Managed Identity & Auth (.NET + Azure)** → do notatki [[Azure Security - Managed Identity, Key Vault i App Configuration]]
+  - [x] 1. John Savill – [Azure Master Class v3 - Part 2 - Identity](https://www.youtube.com/watch?v=megA6BPpYqo&list=PLlVtbbG169nGlGPWs9xaLKT1KfwqREHbs&index=7) *(wybrane fragmenty, ~35 min na 1.5x)*
+    - [x] `00:00 – 10:59` – *The need for identity* (IDP, role, scope, Least Privilege)
+    - [x] `18:52 – 27:53` – *Enter Entra ID* (tenant, różnice vs Active Directory)
+    - [x] `47:56 – 52:50` – *Service Principals, App Registrations & Managed Identity*
+    - [x] `1:04:02 – 1:05:14` – *Authentication vs Authorization*
+  - [x] 2. John Savill – [Microsoft Azure Managed Identity Deep Dive](https://www.youtube.com/watch?v=rC1TV0_sIrM) (48 min) – *System-assigned* vs *User-assigned*, jak działa IMDS i tokeny pod spodem
+  - [ ] 3. Milan Jovanović – [Secure Your .NET API in 15 Minutes: JWT Authentication Tutorial](https://www.youtube.com/watch?v=6DWJIyipxzw) (15 min) – budowa i generowanie JWT, konfiguracja w ASP.NET Core, `UseAuthentication` vs `UseAuthorization`, Swagger
+  - [ ] 4. Milan Jovanović – [Getting Started With Keycloak in 2026](https://www.youtube.com/watch?v=neqUYC61tUM) (13 min) – OAuth 2.0, Authorization Code Flow + PKCE, OIDC discovery i debugowanie `401`/`403`
