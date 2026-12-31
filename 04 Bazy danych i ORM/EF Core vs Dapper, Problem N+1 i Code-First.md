@@ -8,6 +8,8 @@ tags:
   - wydajnosc
   - rekrutacja
 created: 2026-12-22
+aliases:
+  - EF Core - Optymalizacja i Wnętrze
 ---
 
 > **TL;DR:** **Entity Framework Core** to pełny ORM z *Change Trackingiem*, migracjami i tłumaczeniem LINQ na SQL – świetny dla skomplikowanej logiki zapisu (*Command*). **Dapper** to lekki mikro-ORM mapujący surowy SQL na obiekty C# bez śledzenia zmian – idealny dla szybkich odczytów (*Query*) i raportów. **Problem N+1** (np. przez *Lazy Loading*) rozwiązujemy przez **`.Include()`** (*Eager Loading*) lub projekcję **`.Select()`**.
@@ -21,6 +23,7 @@ created: 2026-12-22
 | **Typ narzędzia** | Pełnoprawny ORM. | Lekki mikro-ORM (rozszerzenia na `IDbConnection`). |
 | **Zapytania** | LINQ → *Expression Trees* → SQL (generowany automatycznie). | **Surowy SQL** pisany ręcznie. |
 | **Change Tracking** | **Tak** (domyślnie śledzi encje w pamięci; do wyłączenia przez `.AsNoTracking()`). | **Nie.** |
+| **Optymistyczna współbieżność** | Wspiera tokeny współbieżności, np. `RowVersion` w SQL Server. | Wymaga jawnej obsługi warunku wersji w SQL. |
 | **Migracje / Code-First** | **Tak** (zarządzanie schematem bazy z kodu C#). | **Nie** (skrypty SQL / DbUp / Flyway / migracje z EF). |
 | **Wydajność i narzut RAM** | Nieco większy narzut (ale nowoczesny EF Core jest bardzo szybki). | Maksymalna wydajność, minimalne alokacje. |
 | **Kiedy używać?** | Logika zapisu (**Command** w CQRS), bogaty model domenowy, szybki *time-to-market*. | Ścieżki odczytu (**Query** w CQRS), złożone raporty, pełna kontrola nad SQL. |
@@ -36,6 +39,8 @@ W **Code-First** źródłem prawdy są Twoje klasy C# i konfiguracja `DbContext`
 1. Modelujesz encje w C#.
 2. Tworzysz migrację: `dotnet ef migrations add AddOrdersTable`.
 3. Aplikujesz zmiany na bazie: `dotnet ef database update` (w produkcji często przez wygenerowany skrypt SQL lub *migration bundle* w CI/CD).
+
+W środowisku produkcyjnym nie uruchamiaj `Database.Migrate()` równolegle przy starcie każdej repliki API. Migracje wdrażaj kontrolowanym krokiem pipeline'u, np. przez wygenerowany i przejrzany skrypt SQL albo *migration bundle*.
 
 ---
 

@@ -6,6 +6,9 @@ tags:
   - indeksy
   - rekrutacja
 created: 2026-12-22
+aliases:
+  - SQL - Normalizacja, Indeksy, Execution Plan, SARGable i Keyset Pagination
+  - SQL-Modelowanie-Indeksy-i-Optymalizacja
 ---
 
 > **TL;DR:** **Normalizacja (1NF–3NF)** eliminuje redundancję w systemach OLTP, a **denormalizacja** celowo ją wprowadza dla szybkości odczytów. **Indeksy (B-Tree)** przyspieszają `SELECT`/`WHERE`/`JOIN`/`ORDER BY` kosztem wolniejszego zapisu. Optymalizacja polega na czytaniu **Execution Plan**, pisaniu zapytań **SARGable**, usuwaniu **Key Lookup** przez *Covering Index (`INCLUDE`)* oraz zastępowaniu `OFFSET/FETCH` przez **Keyset Pagination**.
@@ -19,6 +22,16 @@ created: 2026-12-22
 * **3NF (Trzecia postać normalna):** Spełnia 2NF + brak zależności przechodnich (kolumna niekluczowa nie może zależeć od innej kolumny niekluczowej, np. `Miasto` od `KodPocztowy` → osobna tabela).
 * **Denormalizacja:** Celowe złamanie 3NF i wprowadzenie kontrolowanej redundancji (np. zapis `TotalAmount` bezpośrednio w `Orders` zamiast ciągłego `SUM()`), żeby przyspieszyć krytyczne ścieżki odczytu lub hurtownie danych (*OLAP / Data Warehouse*).
 
+## Typy `JOIN`
+
+| Typ | Co zwraca |
+| :--- | :--- |
+| **`INNER JOIN`** | Tylko wiersze z dopasowaniem po obu stronach. |
+| **`LEFT JOIN`** | Wszystkie wiersze z lewej tabeli oraz pasujące z prawej; brak dopasowania daje `NULL`. |
+| **`RIGHT JOIN`** | Wszystkie wiersze z prawej tabeli oraz pasujące z lewej. |
+| **`FULL OUTER JOIN`** | Wszystkie wiersze z obu tabel; brakujące dopasowania są `NULL`. |
+| **`CROSS JOIN`** | Iloczyn kartezjański wierszy obu tabel. |
+
 ---
 
 ## 2. Jak przechowywane są dane i rodzaje indeksów
@@ -29,10 +42,18 @@ W bazach relacyjnych (np. MS SQL) dane leżą na dysku w **Stronach (*Pages*, 8 
 | :--- | :--- | :--- | :--- |
 | **Clustered Index** *(klastrowy)* | Determinuje **fizyczny porządek wierszy** na dysku (najczęściej `PRIMARY KEY`). | **Tylko 1** | Najszybszy odczyt pełnego wiersza. |
 | **Non-Clustered Index** *(nieklastrowy)* | Osobne B-Tree (skorowidz) zawierające kolumnę indeksowaną + wskaźnik na klucz klastrowy. | **Wiele** | Przyspiesza `WHERE`/`JOIN`, ale przy braku kolumn wymusza **Key Lookup**. |
+| **Composite Index** *(złożony)* | Indeks na wielu kolumnach; kolejność jest istotna przez regułę lewego prefiksu. | Wiele | Indeks `(A, B, C)` obsłuży warunki po `A` i `(A, B)`, ale nie samodzielny warunek po `B`. |
+| **Unique Index** *(unikalny)* | Wymusza unikalność klucza. | Wiele | Przydatny np. dla adresu e-mail lub klucza idempotentności. |
 | **Covering Index** *(pokrywający)* | Non-Clustered z klauzulą **`INCLUDE (ColA, ColB)`**. | Wiele | Eliminuje kosztowny **Key Lookup** – baza czyta wszystko prosto z indeksu. |
 | **Filtered Index** | Indeks z warunkiem `WHERE` (np. `WHERE IsDeleted = 0`). | Wiele | Mniejszy rozmiar, szybsza aktualizacja (idealny pod *soft delete*). |
 
 * **Koszt indeksów:** Każdy `INSERT`, `UPDATE`, `DELETE` musi zaktualizować drzewa wszystkich indeksów na tabeli + dodatkowe miejsce na dysku.
+
+```sql
+CREATE NONCLUSTERED INDEX IX_Orders_CustomerId_Status
+ON Orders (CustomerId, Status)
+INCLUDE (TotalAmount, CreatedAt);
+```
 
 ---
 
